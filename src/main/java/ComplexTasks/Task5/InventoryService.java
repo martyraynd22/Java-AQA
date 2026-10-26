@@ -1,6 +1,5 @@
 package ComplexTasks.Task5;
 
-import javax.naming.OperationNotSupportedException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -15,10 +14,10 @@ public class InventoryService {
     }
 
     public Map<String, List<Product>> getInventory() {
-        return inventory;
+        return Map.copyOf(inventory);
     }
 
-    public boolean isInventoryToggle(){
+    public boolean toggleInventory(){
         return this.isInventoryOpen = !isInventoryOpen;
     }
 

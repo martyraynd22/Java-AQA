@@ -1,17 +1,19 @@
 package ComplexTasks.Task4;
 
+import AndreiTask.TaskOOP.Task1.Main;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
 public class MovieService<T extends Number>{
-    private Map<Movie, List<Rating>> movies;
+    private Map<Movie, List<Rating<T>>> movies;
 
     public MovieService() {
         this.movies = new HashMap<>();
     }
 
-    public Map<Movie, List<Rating>> getMovies() {
-        return movies;
+    public Map<Movie, List<Rating<T>>> getMovies() {
+        return Map.copyOf(movies);
     }
 
     public synchronized void addRatingToMovie(Movie movie, Rating<T> rating){

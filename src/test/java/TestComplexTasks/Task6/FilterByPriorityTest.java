@@ -32,7 +32,7 @@ public class FilterByPriorityTest extends Precondition{
         assertEquals(1, targetClass.filterByPriority(Priority.MEDIUM).size());
         assertEquals(1, targetClass.filterByPriority(Priority.BLOCKED).size());
 
-        assertEquals(x6, targetClass.filterByPriority(Priority.BLOCKED));
+        assertEquals(x6, targetClass.filterByPriority(Priority.BLOCKED).getFirst());
     }
 
     @Test

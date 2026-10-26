@@ -6,7 +6,6 @@ import java.util.Objects;
 public class Task <T> {
     private final T id;
     private Priority priority;
-    private Status status;
     private final LocalDate date;
     boolean isClosed;
 
@@ -25,9 +24,6 @@ public class Task <T> {
         return priority;
     }
 
-    public Status getStatus() {
-        return status;
-    }
 
     public LocalDate getDate() {
         return date;
@@ -39,7 +35,6 @@ public class Task <T> {
         return "Task{" +
                 "id=" + id +
                 ", priority=" + priority +
-                ", status=" + status +
                 ", date=" + date +
                 '}';
     }
@@ -52,4 +47,15 @@ public class Task <T> {
         this.isClosed = true;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Task<?> task = (Task<?>) o;
+        return isClosed == task.isClosed && Objects.equals(id, task.id) && priority == task.priority &&  Objects.equals(date, task.date);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, priority, date, isClosed);
+    }
 }

@@ -5,7 +5,7 @@ public class UserValidator {
     private final String userNameRegex = "^[A-ZА-ЯЁ][a-zA-Zа-яёЁ]*$";
     private final String userEmailRegex = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
 
-    public boolean toogleValidation() {
+    public boolean toggleValidation() {
         return this.validation = !this.validation;
     }
 

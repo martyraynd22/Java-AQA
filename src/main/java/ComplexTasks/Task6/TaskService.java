@@ -14,16 +14,18 @@ public class TaskService <T> {
     }
 
     public List<Task<T>> getTaskList() {
-        return taskList;
+        return List.copyOf(taskList);
     }
 
-    public void addTask(Task<T> task){
+    public synchronized void addTask(Task<T> task){
         if (task.getId() == null){
             throw new IllegalArgumentException("ID задачи не может быть null");
         }
-        if (!this.taskList.contains(task)){
-            this.taskList.add(task);
+        if (taskList.stream().noneMatch(task1 -> task1.getId().equals(task.getId()))){
+            taskList.add(task);
         }
+
+
     }
 
     public synchronized boolean removeTask(T id){
@@ -33,15 +35,16 @@ public class TaskService <T> {
         return taskList.removeIf(task -> task.getId().equals(id));
     }
 
-    public Map<Priority, List<Task<T>>> filterByPriority(Priority priority){
+    public List<Task<T>>filterByPriority(Priority priority){
         if (priority == null){
             throw new IllegalArgumentException("Приоритет не может быть null");
         }
         return this.taskList.stream()
-                .collect(Collectors.groupingBy(Task::getPriority,Collectors.toList()));
+                .filter(task -> task.getPriority() == priority)
+                .toList();
     }
 
-    public List<Task> sortedByDate(){
+    public List<Task<T>> sortedByDate(){
         return this.taskList.stream()
                 .sorted(Comparator.comparing(Task::getDate))
                 .collect(Collectors.toUnmodifiableList());
