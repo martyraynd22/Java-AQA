@@ -1,0 +1,18 @@
+package AndreiTask.TaskOOP.Task8;
+
+public class Crypto implements PaymentSystem {
+    private final String owner;
+
+    public Crypto(String owner) {
+        this.owner = owner;
+    }
+
+    @Override public String getOwner() { return owner; }
+    @Override public String getType() { return "Карта"; }
+
+    @Override
+    public void pay(int amount) {
+        // своя логика: списание с карты
+        System.out.println("Карта " + owner + " оплатила " + amount);
+    }
+}

@@ -5,7 +5,7 @@ import java.util.HashMap;
 public class Main {
     public static void main(String[] args) {
         InventoryService inventoryService = new InventoryService();
-        inventoryService.isInventoryToggle();
+        inventoryService.toggleInventory();
         Product product1 = new Product("Ананас","Фрукты",599.0);
         Product product2 = new Product("Яблоко","Фрукты",99.0);
         Product product3 = new Product("Арбуз","Фрукты",150);
