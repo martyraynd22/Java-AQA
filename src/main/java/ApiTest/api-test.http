@@ -1,0 +1,624 @@
+//Имя в профиле (name):
+//— Два слова, состоящее из букв, разделенные пробелом
+//Депозит (Deposit):
+//— Максимальная сумма: 5000
+//— Сумма должна быть положительной
+//— Нельзя делать депозит в чужой аккаунт или несуществующий
+//Перевод (Transfer):
+//— Максимальная сумма: 10000
+//— Сумма должна быть положительной и не превышать баланс отправителя
+//— Можно переводить между своими аккаунтами и чужими
+//Валидация: Добавлена валидация сумм: депозиты 0.01-5000, переводы 0.01-10000
+
+//Тест-кейсы для депозита:
+//1 кейс - нижняя граница включительно(0.01)
+//2 кейс - выше нижней границы (0.02)
+//3 кейс - выходим за нижнюю границу (0.001)
+//4 кейс - депозит 0
+//5 кейс - верхняя граница включительно (5000)
+//6 кейс - ниже верхней границы (4999.99)
+//7 кейс - выходим за верхнюю границу (5000.01)
+//8 кейс - депозит отрицательного числа (-1)
+//9 кейс - депозит в чужой аккаунт
+//10 кейс - депозит в несуществующий аккаунт
+
+//Тест-кейсы для перевода:
+//1 кейс - нижняя граница включительно(0.01)
+//2 кейс - выше нижней границы(0.02)
+//3 кейс - выходим за нижнюю границу (0.001)
+//4 кейс - перевод 0
+//5 кейс - верхняя граница включительно (10000)
+//6 кейс - ниже верхней границы (9999.99)
+//7 кейс - выходим за верхнюю границу (10000.01)
+//8 кейс - перевод отрицательного числа (-1)
+//9 кейс - перевод превышает баланс отправителя (баланс n, переводим n + 0.01)
+//10 кейс - перевод равен сумме на балансе
+//11 кейс - первод на свой аккаунт
+//12 кейс - перевод на чужой аккаунт (кейс проверен с 1 по 11 кейс)
+//13 кейс - перевод на несуществующий аккаунт
+
+//Тест-кейсы для профиля:
+//1 кейс - 1 слово из 3 букв без пробелов
+//2 кейс - 2 слова из 1 буквы с одним пробелом
+//3 кейс - 2 слова из 2 букв с одним пробелом
+//4 кейс - 2 слова из 3 букв с двумя пробелами
+//5 кейс - 2 слова из 1 цифры с одним пробелом
+//6 кейс - 2 слова из 2 символов с одним проблеом
+//7 кейс - 3 пробела
+//8 кейс - кирилица - 2 слова из 3 букв с одним пробелом
+//9 кейс - пустота
+//10 кейс - null
+//11 кейс (exploratory) - верхняя граница длины имени неизвестна (схема БД не предоставлена).
+//   Проверяем поведение на длине 51 символ (2 слова через пробел): ожидаем либо успех,
+//   либо понятную ошибку валидации — но НЕ 500 и НЕ молчаливое усечение.
+//   Цель: определить фактический лимит (если 51 проходит — лимит ≥ 51).
+//12 кейс (exploratory) - аналогично, длина 65 символов: сужаем/подтверждаем верхнюю границу.
+//   Если 65 проходит — проверить 100/255/1000, пока не найдём отказ или не упрёмся в разумный предел.
+//13 кейс - смайлики 😀 🚀
+
+//Для запуска тестов с получением респонса использовать ijhttp -L VERBOSE src/main/java/ApiTest/api-test.http
+
+
+//Подготовка данных для теста:
+###Авторизация админа для создания пользователей
+POST http://localhost:4111/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin!"
+}
+
+###Создание юзера 1 Его токен Basic VXNlcjE6RGFuaWxhMSE= и "id": 1
+POST http://localhost:4111
+Content-Type: application/json
+Authorization: Basic YWRtaW46YWRtaW4=
+
+{
+  "username": "User1",
+  "password": "Danila1!",
+  "role": "USER"
+}
+
+###Создание юзера 2 Его токен Basic VXNlcjI6RGFuaWxhMiE= и "id": 2
+POST http://localhost:4111
+Content-Type: application/json
+Authorization: Basic YWRtaW46YWRtaW4=
+
+{
+  "username": "User2",
+  "password": "Danila2!",
+  "role": "USER"
+}
+
+
+###Авторизация пользователя 1
+POST http://localhost:4111/api/v1/auth/login
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "username": "User1",
+  "password": "Danila1!"
+}
+
+
+###Создание аккаунта пользователя 1
+#Response: 200 OK{
+#  "id": 1,
+#  "accountNumber": "ACC1",
+#  "balance": 0,
+#  "transactions": []
+#}
+POST http://localhost:4111//api/v1/accounts
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+
+###Авторизация пользователя 2
+POST http://localhost:4111/api/v1/auth/login
+Content-Type: application/json
+Authorization: Basic VXNlcjI6RGFuaWxhMiE=
+
+
+###Создания аккаунта пользователя 2
+#Response: 200 OK{
+#  "id": 2,
+#  "accountNumber": "ACC2",
+#  "balance": 0,
+#  "transactions": []
+#}
+POST http://localhost:4111//api/v1/accounts
+Content-Type: application/json
+Authorization: Basic VXNlcjI6RGFuaWxhMiE=
+
+///Тест-кейсы депозита:
+###Авторизация пользователя 1
+POST http://localhost:4111/api/v1/auth/login
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "username": "User1",
+  "password": "Danila1!"
+}
+
+
+###Нижняя граница включительно (0.01)
+#Response: 200 OK{
+#  "id": 1,
+#  "accountNumber": "ACC1",
+#  "balance": 0.01,
+#  "transactions": [
+#    {
+#      "id": 1,
+#      "amount": 0.01,
+#      "type": "DEPOSIT",
+#      "timestamp": "Wed Dec 09 20:08:01 UTC 2026",
+#      "relatedAccountId": 1
+#    }
+#  ]
+#}
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 1,
+  "balance": 0.01
+}
+
+###Выше нижней границы (0.02)
+#Response: 200 OK{
+#  "id": 1,
+#  "accountNumber": "ACC1",
+#  "balance": 0.03,
+#  "transactions": [
+#    {
+#      "id": 1,
+#      "amount": 0.01,
+#      "type": "DEPOSIT",
+#      "timestamp": "Wed Dec 09 20:08:01 UTC 2026",
+#      "relatedAccountId": 1
+#    },
+#    {
+#      "id": 2,
+#      "amount": 0.02,
+#      "type": "DEPOSIT",
+#      "timestamp": "Wed Dec 09 20:10:39 UTC 2026",
+#      "relatedAccountId": 1
+#    }
+#  ]
+#}
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 1,
+  "balance": 0.02
+}
+
+###Выходим за нижнюю границу (0.001)
+#Response: 400 Deposit amount must be at least 0.01
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 1,
+  "balance": 0.001
+}
+
+###Депозит 0
+#Response 400: Deposit amount must be at least 0.01
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 1,
+  "balance": 0
+}
+
+
+###Верхняя граница включительно (5000)
+#Response: 200 OK
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 1,
+  "balance": 5000.0
+}
+
+###Ниже верхней границы(4999.99)
+#Response: 200 OK
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 1,
+  "balance": 4999.9
+}
+
+###Выходим за верхнюю границу (5000.01)
+#Response: 400 Deposit amount cannot exceed 5000
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 1,
+  "balance": 5000.01
+}
+
+###Депозит отрицательного числа (-1)
+#Response 400: Deposit amount must be at least 0.01
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 1,
+  "balance": -1
+}
+
+###Депозит в чужой аккаунт
+#Response 403: Unauthorized access to account
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 2,
+  "balance": 3
+}
+
+###Депозит в несуществующий аккаунт
+#Response 403: Unauthorized access to account
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 5,
+  "balance": 1
+}
+
+
+
+###Текст-кейсы перевода:
+###Нижняя граница включительно(0.01)
+#Response 200 OK
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": 0.01
+}
+
+###Выше нижней границы(0.02)
+#Response 200 OK
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": 0.02
+}
+
+###Выходим за нижнюю границу (0.001)
+#Response 400 Transfer amount must be at least 0.01
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": 0.001
+}
+
+###Перевод 0
+#Response 400 Transfer amount must be at least 0.01
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": 0
+}
+
+###Верхняя граница включительно (10000)
+#Response 200 OK
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": 10000.0
+}
+
+###Ниже верхней границы (9999.99)
+#Response 200 OK
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": 9999.99
+}
+
+###Выходим за верхнюю границу (10000.01)
+#Response 400 Transfer amount cannot exceed 10000
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": 10000.01
+}
+
+###Перевод отрицательного числа (-1)
+#Response 400 Transfer amount must be at least 0.01
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": -1
+}
+
+###Перевод превышает баланс отправителя (баланс n, переводим n + 0.01)
+#Response 400 insufficient funds or invalid accounts
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": 1001.0000000000019
+}
+
+###Перевод равен сумме на балансе
+#Response 200 OK
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 2,
+  "amount": 1001.0000000000018
+}
+
+###Создание 2 аккаунта для пользователя 1 + Депозит на свой аккаунт 1 (Кейс- перевод на свой аккаунт)
+#Response "accountNumber": "ACC3", "id": 3,
+POST http://localhost:4111//api/v1/accounts
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+### Response 200OK Balance 1
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "id": 1,
+  "balance": 1
+}
+
+###Перевод на свой аккаунт 2
+#Response 200 OK
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 3,
+  "amount": 0.05
+}
+
+
+
+###Перевод на несуществующий аккаунт
+#Response 400 Invalid transfer: insufficient funds or invalid accounts
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 5,
+  "amount": 0.01
+}
+
+
+###Тест-кейсы для профиля:
+#1 слово из 3 букв без пробелов
+#Response 400: Name must contain two words with letters only
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "aaa"
+}
+
+###2 слова из 1 буквы с одним пробелом
+#Response 200 OK "name": "a a", (тут мы поняли что минимальный символ может быть 1)
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "a a"
+}
+
+###2 слова из 2 букв с одним пробелом
+#Response 200 OK
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "aa aa"
+}
+
+###2 слова из 3 букв с двумя пробелами
+#Response 400 Name must contain two words with letters only
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "aaa  aaa"
+}
+
+###2 слова из 1 цифры с одним пробелом
+#Response 400 Name must contain two words with letters only
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "1 1"
+}
+
+###2 слова из 2 символов с одним проблеом
+#Response 400 Name must contain two words with letters only
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "/! @#"
+}
+
+###3 пробела
+#Response 400 Name must contain two words with letters only
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "   "
+}
+
+###Кирилица - 2 слова из 3 букв с одним пробелом
+#Response400 Name must contain two words with letters only
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "дан ила"
+}
+
+###Пустота
+#Response 400 Name must contain two words with letters only
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": ""
+}
+
+###null
+#Response 500
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": null
+}
+
+
+###Кейс 11 - 51 символ
+#Response 200 OK "name": "abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwx",
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "abcdefghijklmnopqrstuvwxyz abcdefghijklmnopqrstuvwx"
+}
+
+###Кейс 12 - 65 символов
+#Response 200 OK "name": "abcdefghijklmnopqrstuvwxyzabcdefghij abcdefghijklmnopqrstuvwxyzabcdef"
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "abcdefghijklmnopqrstuvwxyzabcdefghij abcdefghijklmnopqrstuvwxyzabcdef"
+}
+
+###Кейс 12 - 100 символов
+#Response 200 OK "name": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxy abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx"
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxy abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwx"
+}
+
+###Кейс 12 - 255 символов
+#Response 200 OK
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "тут вставить суммарно 200 символов (2 слова разделенных пробелом)"
+}
+
+###Кейс 12 - 1000 символов
+#Response 200 OK
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "тут вставить суммарно 1000 символов (2 слова разделенных пробелом)"
+}
+
+###Смайлики 😀 🚀
+#Response 400 Name must contain two words with letters only
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+Authorization: Basic VXNlcjE6RGFuaWxhMSE=
+
+{
+  "name": "😀 🚀"
+}
+
+
+
+
+
+
+
