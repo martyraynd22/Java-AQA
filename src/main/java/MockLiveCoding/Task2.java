@@ -1,4 +1,4 @@
-package MocLiveCoding;
+package MockLiveCoding;
 
 public class Task2 {
     //Поиск максимума в массиве

@@ -1,4 +1,4 @@
-package MocLiveCoding;
+package MockLiveCoding;
 
 import java.util.ArrayList;
 import java.util.Arrays;

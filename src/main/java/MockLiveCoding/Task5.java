@@ -1,4 +1,4 @@
-package MocLiveCoding;
+package MockLiveCoding;
 
 public class Task5 {
     //Проверка строки на палиндром
