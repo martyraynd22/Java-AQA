@@ -1,8 +1,8 @@
 package TestComplexTasks.Task2;
 
 
-import ComplexTasks.Task2.User;
-import ComplexTasks.Task2.UserValidator;
+import complex_tasks.Task2.User;
+import complex_tasks.Task2.UserValidator;
 import org.junit.jupiter.api.BeforeEach;
 
 public class Precondition {

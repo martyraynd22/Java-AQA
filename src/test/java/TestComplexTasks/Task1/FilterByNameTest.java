@@ -1,6 +1,6 @@
 package TestComplexTasks.Task1;
 
-import ComplexTasks.Task1.Entity;
+import complex_tasks.Task1.Entity;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

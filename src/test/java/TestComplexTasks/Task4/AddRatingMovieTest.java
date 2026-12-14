@@ -1,6 +1,6 @@
 package TestComplexTasks.Task4;
 
-import ComplexTasks.Task4.Rating;
+import complex_tasks.Task4.Rating;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

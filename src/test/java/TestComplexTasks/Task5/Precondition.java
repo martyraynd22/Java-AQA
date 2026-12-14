@@ -1,7 +1,7 @@
 package TestComplexTasks.Task5;
 
-import ComplexTasks.Task5.InventoryService;
-import ComplexTasks.Task5.Product;
+import complex_tasks.Task5.InventoryService;
+import complex_tasks.Task5.Product;
 import org.junit.jupiter.api.BeforeEach;
 
 public class Precondition {

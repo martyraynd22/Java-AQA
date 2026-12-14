@@ -1,7 +1,7 @@
 package TestComplexTasks.Task6;
 
-import ComplexTasks.Task6.Priority;
-import ComplexTasks.Task6.Task;
+import complex_tasks.Task6.Priority;
+import complex_tasks.Task6.Task;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

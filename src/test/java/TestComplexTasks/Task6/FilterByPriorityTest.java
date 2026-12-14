@@ -1,6 +1,6 @@
 package TestComplexTasks.Task6;
 
-import ComplexTasks.Task6.Priority;
+import complex_tasks.Task6.Priority;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

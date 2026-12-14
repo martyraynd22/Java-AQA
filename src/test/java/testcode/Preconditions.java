@@ -1,6 +1,6 @@
 package testcode;
 
-import TestCode.HomeWork;
+import test_code.HomeWork;
 import org.junit.jupiter.api.BeforeEach;
 
 public class Preconditions {

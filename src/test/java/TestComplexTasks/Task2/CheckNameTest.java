@@ -1,6 +1,6 @@
 package TestComplexTasks.Task2;
 
-import ComplexTasks.Task2.InvalidUserException;
+import complex_tasks.Task2.InvalidUserException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

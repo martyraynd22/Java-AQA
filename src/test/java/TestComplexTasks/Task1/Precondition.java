@@ -1,7 +1,7 @@
 package TestComplexTasks.Task1;
 
-import ComplexTasks.Task1.Entity;
-import ComplexTasks.Task1.EntityManager;
+import complex_tasks.Task1.Entity;
+import complex_tasks.Task1.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 
 public class Precondition {

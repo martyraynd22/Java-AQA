@@ -1,8 +1,8 @@
 package TestComplexTasks.Task4;
 
-import ComplexTasks.Task4.Movie;
-import ComplexTasks.Task4.MovieService;
-import ComplexTasks.Task4.Rating;
+import complex_tasks.Task4.Movie;
+import complex_tasks.Task4.MovieService;
+import complex_tasks.Task4.Rating;
 import org.junit.jupiter.api.BeforeEach;
 
 public class Precondition {

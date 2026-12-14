@@ -1,6 +1,6 @@
 package TestComplexTasks.Task5;
 
-import ComplexTasks.Task5.OutOfStockException;
+import complex_tasks.Task5.OutOfStockException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
