@@ -20,7 +20,7 @@ public class FilterByPriceTest extends Precondition{
     @Test
     @DisplayName("[20, 35],[20, 35],[21, 34]")
     void getListProductsFilteredByPrice_ReturnsCorrectlyProductsList_WhenWeHaveFilteredProducts() {
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         targeClass.addProduct(p1);
         targeClass.addProduct(p4);
         targeClass.addProduct(p7);
@@ -52,7 +52,7 @@ public class FilterByPriceTest extends Precondition{
     @Test
     @DisplayName("[4, 10]")
     void getListProductsFilteredByPrice_ReturnException_WhenProductsHasNotHaveInCategory() {
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         targeClass.addProduct(p1);
         targeClass.getInventory().get(p1.category()).clear();
 

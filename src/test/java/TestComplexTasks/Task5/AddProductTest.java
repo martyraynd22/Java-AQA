@@ -20,7 +20,7 @@ public class AddProductTest extends Precondition {
     @Test
     @DisplayName("Добавление 1 продукта ")
     void adding_One_Product(){
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         targeClass.addProduct(p1);
         assertEquals(1,targeClass.getInventory().get(p1.category()).size());
     }
@@ -28,7 +28,7 @@ public class AddProductTest extends Precondition {
     @Test
     @DisplayName("Добавление 2 продуктов одного типа ")
     void adding_Two_Products_Of_The_Same_Type(){
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         targeClass.addProduct(p1);
         targeClass.addProduct(p4);
         assertEquals(2,targeClass.getInventory().get(p1.category()).size());
@@ -37,7 +37,7 @@ public class AddProductTest extends Precondition {
     @Test
     @DisplayName("Добавление другого типа продутка")
     void adding_Another_Type_Of_Product(){
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         targeClass.addProduct(p1);
         targeClass.addProduct(p5);
         assertEquals(2,targeClass.getInventory().size());
@@ -46,21 +46,21 @@ public class AddProductTest extends Precondition {
     @Test
     @DisplayName("Если продукт null")
     void adding_If_The_Product_Is_Null(){
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         assertThrows(IllegalArgumentException.class,()-> targeClass.addProduct(p3));
     }
 
     @Test
     @DisplayName("Если категория null")
     void adding_If_The_Product_Category_Is_Null(){
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         assertThrows(IllegalArgumentException.class,()-> targeClass.addProduct(p3));
     }
 
     @Test
     @DisplayName("Если имя продукта null")
     void adding_If_The_Product_Name_Is_Null(){
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         assertThrows(IllegalArgumentException.class,()-> targeClass.addProduct(p2));
     }
 }

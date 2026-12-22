@@ -21,7 +21,7 @@ public class FilterByCategoryTest extends Precondition{
     @Test
     @DisplayName("")
     void getListProductsByCategory_ReturnsListWithOneElementInSameCategory() {
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         targeClass.addProduct(p1);
         targeClass.addProduct(p5);
 
@@ -31,7 +31,7 @@ public class FilterByCategoryTest extends Precondition{
 
     @Test
     void getListProductsByCategory_ReturnsListWithThreeElementsInOneCategory() {
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         targeClass.addProduct(p1);
         targeClass.addProduct(p4);
         targeClass.addProduct(p7);
@@ -50,7 +50,7 @@ public class FilterByCategoryTest extends Precondition{
 
     @Test
     void getListProductsByCategory_ReturnsException_WhenCategoryHasNotHaveElements() {
-        targeClass.isInventoryToggle();
+        targeClass.toggleInventory();
         targeClass.addProduct(p1);
         targeClass.getInventory().get(p1.category()).clear();
 
