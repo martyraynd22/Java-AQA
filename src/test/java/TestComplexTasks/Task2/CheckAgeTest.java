@@ -23,7 +23,7 @@ public class CheckAgeTest extends Precondition{
     @Test
     @DisplayName("Если валидация включена + валидные значения")
     void check_If_validation_Is_Included_And_Valid_Values(){
-        targetClass.toogleValidation();
+        targetClass.toggleValidation();
         assertTrue(targetClass.getValidation());
         assertTrue(targetClass.checkAge(u2));
 
@@ -32,7 +32,7 @@ public class CheckAgeTest extends Precondition{
     @Test
     @DisplayName("Если валидация включена + невалидные данные ")
     void check_If_validation_Is_Included_And_Invalid_Values_Exception(){
-        targetClass.toogleValidation();
+        targetClass.toggleValidation();
         assertThrows(InvalidUserException.class,()-> targetClass.checkAge(u1));
     }
 }

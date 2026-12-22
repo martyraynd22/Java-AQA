@@ -23,7 +23,7 @@ public class CheckNameTest extends Precondition {
     @Test
     @DisplayName("Если валидация включена + валидные значения")
     void check_If_validation_Is_Included_And_Valid_Values(){
-        targetClass.toogleValidation();
+        targetClass.toggleValidation();
         assertTrue(targetClass.getValidation());
         assertTrue(targetClass.checkName(u2));
 
@@ -32,14 +32,14 @@ public class CheckNameTest extends Precondition {
     @Test
     @DisplayName("Если валидация включена + невалидные данные ")
     void check_If_validation_Is_Included_And_Invalid_Values_Exception(){
-        targetClass.toogleValidation();
+        targetClass.toggleValidation();
         assertThrows(InvalidUserException.class,()-> targetClass.checkName(u4));
     }
 
     @Test
     @DisplayName("Если имя null ")
     void check_If_Email_Is_Null(){
-        targetClass.toogleValidation();
+        targetClass.toggleValidation();
         assertThrows(IllegalArgumentException.class,()-> targetClass.checkName(u1));
     }
 }
